@@ -1,0 +1,12 @@
+# виртуальное окружение — восстанавливается из requirements, в git не кладём
+venv/
+
+# кэш Python
+__pycache__/
+*.pyc
+
+# настройки PyCharm — локальные, в git не кладём
+.idea/
+
+# кэш fastapi dev
+.cache/
