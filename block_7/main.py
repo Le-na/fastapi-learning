@@ -4,8 +4,9 @@
 """
 
 from fastapi import FastAPI
-from routes.greet_router import router as greet_router
+
 from routes.greet_movie_router import router as movie_router
+from routes.greet_router import router as greet_router
 
 app = FastAPI()
 

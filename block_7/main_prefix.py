@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from games_router import router
+from routes.games_router import router
 
 app = FastAPI()
 

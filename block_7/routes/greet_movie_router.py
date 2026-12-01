@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from greet_movies import movie_id, movie_search
+from data.greet_movies import movie_id, movie_search
 
 router = APIRouter()
 
@@ -18,7 +18,7 @@ async def say_movie_search(word: str):
 
 # полный путь
 # from fastapi import APIRouter
-# from greet_movies import movie_id, movie_search
+# from data.greet_movies import movie_id, movie_search
 #
 # router = APIRouter()
 #

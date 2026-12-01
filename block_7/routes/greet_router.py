@@ -5,7 +5,7 @@
 
 
 from fastapi import APIRouter
-from greet_module import hello, bye, welcome
+from data.greet_module import hello, bye, welcome
 
 
 router = APIRouter()
