@@ -10,6 +10,7 @@ class UserIn(BaseModel):
     email: EmailStr
     password: Annotated[str, Field(min_length=6)]
     number: str | None = None
+    city: str | None = None
 
 
 class UserOut(BaseModel):
