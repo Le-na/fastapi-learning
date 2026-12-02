@@ -32,10 +32,11 @@ def test_wrong_router_str():
 
 def test_users():
     client = TestClient(app)
-    response = client.post("/menu/users", json={"drink": "latte",
-                                           "size": "medium",
-                                           "client": "Anna",
-                                           "promo": "SALE2026"})
+    response = client.post("/menu/users?key=xuxu123", json={
+                                            "drink": "latte",
+                                            "size": "medium",
+                                            "client": "Anna",
+                                            "promo": "SALE2026"})
     assert response.status_code == 201
     assert response.json() == {"id":1,"drink":"latte","size":"medium","client":"Anna","comment":None}
 
@@ -47,3 +48,25 @@ def test_users_wrong_size():
                                            "client": "Anna",
                                            "promo": "SALE2026"})
     assert response.status_code == 422
+
+
+
+def test_users_without_key():
+    client = TestClient(app)
+    response = client.post("/menu/", json={
+                                            "drink": "latte",
+                                            "size": "medium",
+                                            "client": "Anna",
+                                            "promo": "SALE2026"})
+    assert response.status_code == 404
+
+
+def test_users_wrong_key():
+    client = TestClient(app)
+    response = client.post("/menu/users?key=xuxu12", json={
+                                            "drink": "latte",
+                                            "size": "medium",
+                                            "client": "Anna",
+                                            "promo": "SALE2026"})
+    assert response.status_code == 401
+    assert response.json() ==  {"detail": "Такого ключа не существует"}
