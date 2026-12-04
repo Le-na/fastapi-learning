@@ -12,7 +12,7 @@ def check_key(key: str):
 
 @app.get("/menu")
 async def get_menu(key: Annotated[str, Depends(check_key)]):
-    return {"menu": ["Латте", "Капучинко"]}
+    return {"key": key, "menu": ["Латте", "Капучинко"]}
 
 @app.get("/orders")
 async def get_orders(key: Annotated[str, Depends(check_key)]):

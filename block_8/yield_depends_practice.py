@@ -1,3 +1,8 @@
+"""
+yield отдаёт «Братьев Гримм» не прямо в return,
+а в ПАРАМЕТР моего эндпоинта (book)
+"""
+
 from fastapi import FastAPI, Depends
 from typing import Annotated
 
