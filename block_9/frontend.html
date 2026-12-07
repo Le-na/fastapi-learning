@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Фейковый фронтенд — чужой сайт</title>
+</head>
+<body>
+    <h1>Чужой сайт (порт 3000)</h1>
+    <p>Эта страница хочет попросить меню у твоего API на http://127.0.0.1:8000</p>
+    <button onclick="askMenu()">Позвать меню</button>
+    <p id="result">Тишина. Нажми кнопку.</p>
+
+    <script>
+        async function askMenu() {
+            const result = document.getElementById("result");
+            result.textContent = "Спрашиваю сервер...";
+            try {
+                const response = await fetch("http://127.0.0.1:8000/menu");
+                const data = await response.json();
+                result.textContent = "Охранник пустил! Меню: " + data.dishes.join(", ");
+            } catch (error) {
+                result.textContent = "ОШИБКА! Охранник не пустил: " + error;
+            }
+        }
+    </script>
+</body>
+</html>
