@@ -10,3 +10,4 @@ __pycache__/
 
 # кэш fastapi dev
 .cache/
+*.db
