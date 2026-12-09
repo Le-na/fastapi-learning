@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Книжная полка — выпуск № 12</title>
+<style>
+  :root{
+    --paper:#f6f4ef; --ink:#141414; --accent:#a02d22; --line:#d8d4c9; --muted:#8a857a;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Times New Roman", Georgia, serif;
+    padding:0 clamp(18px, 6vw, 90px);
+  }
+  ::selection{background:var(--accent); color:var(--paper)}
+
+  /* верхняя строка номера */
+  .topline{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:18px 0 14px; border-bottom:1px solid var(--ink);
+    font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);
+  }
+  .topline b{color:var(--ink); font-weight:normal}
+
+  /* мастхед */
+  .masthead{text-align:center; padding:56px 0 30px; border-bottom:1px solid var(--ink)}
+  .masthead h1{
+    font-size:clamp(44px, 9vw, 110px); font-weight:400; letter-spacing:.06em;
+    line-height:.95; text-transform:uppercase;
+  }
+  .masthead h1 span{color:var(--accent)}
+  .masthead .tag{
+    margin-top:22px; font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--muted);
+  }
+
+  /* поиск — строка в волосок */
+  .searchbar{
+    display:flex; gap:0; align-items:baseline; padding:22px 0; border-bottom:1px solid var(--line);
+  }
+  .searchbar label{
+    font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);
+    white-space:nowrap; margin-right:18px;
+  }
+  .searchbar input{
+    flex:1; border:none; border-bottom:1px solid var(--ink); background:transparent;
+    font-family:inherit; font-size:20px; font-style:italic; padding:4px 2px; outline:none;
+  }
+  .searchbar input:focus{border-bottom-color:var(--accent)}
+  .searchbar button{
+    border:none; background:transparent; font-family:inherit; cursor:pointer;
+    font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink); padding:6px 0 6px 22px;
+  }
+  .searchbar button:hover{color:var(--accent)}
+  .searchbar .note{font-size:11px; color:var(--muted); letter-spacing:.1em; margin-left:18px; white-space:nowrap}
+
+  /* редакционный список книг */
+  .section-label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:34px 0 10px; font-size:11px; letter-spacing:.26em; text-transform:uppercase;
+  }
+  .section-label .n{color:var(--muted)}
+  .index{list-style:none}
+  .entry{
+    display:grid; grid-template-columns:70px 1fr auto auto; gap:22px; align-items:baseline;
+    padding:20px 0; border-bottom:1px solid var(--line);
+  }
+  .entry .num{font-size:13px; color:var(--muted); letter-spacing:.1em}
+  .entry .title{font-size:clamp(20px, 3vw, 30px); line-height:1.15; font-weight:400}
+  .entry .title em{font-style:italic}
+  .entry .author{
+    display:block; margin-top:6px; font-size:11px; letter-spacing:.24em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .entry .price{font-size:19px; font-style:italic; white-space:nowrap}
+  .entry .del{
+    border:none; background:transparent; font-family:inherit; cursor:pointer;
+    font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--line);
+    padding:2px 0; transition:color .15s;
+  }
+  .entry:hover .del{color:var(--accent)}
+  .empty-note{padding:26px 0; font-style:italic; color:var(--muted); font-size:15px}
+
+  /* формы — редакционные колонки */
+  .forms{display:grid; grid-template-columns:1fr 1fr; gap:60px; padding:44px 0 10px}
+  @media (max-width:820px){ .forms{grid-template-columns:1fr} }
+  .form h3{
+    font-size:12px; font-weight:normal; letter-spacing:.28em; text-transform:uppercase;
+    padding-bottom:16px; margin-bottom:22px; border-bottom:1px solid var(--ink);
+  }
+  .field{margin-bottom:20px}
+  .field label{
+    display:block; font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%; border:none; border-bottom:1px solid var(--ink); background:transparent;
+    font-family:inherit; font-size:18px; padding:5px 2px; outline:none; border-radius:0;
+  }
+  .field input:focus{border-bottom-color:var(--accent)}
+  .submit{
+    margin-top:6px; border:1px solid var(--ink); background:transparent; cursor:pointer;
+    font-family:inherit; font-size:11px; letter-spacing:.3em; text-transform:uppercase;
+    padding:12px 26px; color:var(--ink); transition:.15s;
+  }
+  .submit:hover{background:var(--ink); color:var(--paper)}
+
+  /* отзывы — журнал цитат */
+  .review{
+    padding:24px 0; border-bottom:1px solid var(--line);
+    display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:baseline;
+  }
+  .review .score{font-size:15px; font-style:italic; color:var(--accent); white-space:nowrap}
+  .review blockquote{font-size:19px; line-height:1.4; font-style:italic}
+  .review .who{
+    margin-top:8px; font-style:normal; font-size:10px; letter-spacing:.24em;
+    text-transform:uppercase; color:var(--muted);
+  }
+
+  /* служебная строка статуса */
+  .status{
+    display:none; margin:26px auto 0; max-width:640px; text-align:center;
+    border-top:1px solid var(--accent); border-bottom:1px solid var(--accent);
+    padding:14px 10px; font-size:13px; font-style:italic;
+  }
+  footer{
+    margin-top:70px; border-top:1px solid var(--ink);
+    padding:20px 0 46px; display:flex; justify-content:space-between;
+    font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="topline">
+  <span><b>Книжная полка</b> · Елена</span>
+  <span>Издание двенадцатое</span>
+  <span>Декабрь MMXXVI</span>
+</div>
+
+<div class="masthead">
+  <h1>Каталог <span>&amp;</span> Отзывы</h1>
+  <div class="tag">Выставленный экземпляр · Полка открыта для пополнения</div>
+</div>
+
+<div class="searchbar">
+  <label>Поиск — 01</label>
+  <input id="word" placeholder="слово или его часть…" onkeydown="if(event.key==='Enter')searchBooks()">
+  <button onclick="searchBooks()">Найти</button>
+  <button onclick="loadBooks()">Всё</button>
+  <span class="note">поиск ведётся по названию</span>
+</div>
+
+<ul class="index" id="books"></ul>
+<div class="empty-note" id="booksEmpty" style="display:none">Каталог пуст.</div>
+
+<div class="forms">
+  <div class="form">
+    <h3>Пополнить каталог — 02</h3>
+    <div class="field"><label>Автор</label><input id="bAuthor"></div>
+    <div class="field"><label>Название</label><input id="bTitle"></div>
+    <div class="field"><label>Цена, руб.</label><input id="bPrice" type="number"></div>
+    <div class="field"><label>Промокод</label><input id="bPromo"></div>
+    <button class="submit" onclick="addBook()">Внести в каталог</button>
+  </div>
+  <div class="form">
+    <h3>Оставить отзыв — 03</h3>
+    <div class="field"><label>Читатель</label><input id="rReader"></div>
+    <div class="field"><label>Отзыв</label><input id="rText"></div>
+    <div class="field"><label>Оценка</label>
+      <select id="rRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+    </div>
+    <div class="field"><label>Промокод</label><input id="rPromo"></div>
+    <button class="submit" onclick="addReview()">Опубликовать отзыв</button>
+  </div>
+</div>
+
+<div class="section-label"><span>Журнал отзывов</span><span class="n" id="revCount"></span></div>
+<div id="reviews"></div>
+<div class="empty-note" id="revEmpty" style="display:none">Журнал пуст.</div>
+
+<div class="status" id="status"></div>
+
+<footer>
+  <span>Набрано на сервере FastAPI</span>
+  <span>PostgreSQL · Bookcase</span>
+</footer>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+function status(msg){
+  const s = document.getElementById("status");
+  s.textContent = msg; s.style.display = msg ? "block" : "none";
+}
+
+async function api(path, opts){
+  try{
+    const res = await fetch(API + path, opts);
+    if (!res.ok){
+      let d = ""; try { d = JSON.stringify((await res.json()).detail || ""); }catch(e){ d = res.statusText; }
+      status("Ошибка " + res.status + " — " + d);
+      return null;
+    }
+    if (res.status === 204) return true;
+    return await res.json();
+  }catch(err){
+    status("Сервер недоступен — " + err.message);
+    return null;
+  }
+}
+
+async function loadBooks(){
+  status("");
+  const books = await api("/books");
+  if (books === null) return;
+  const box = document.getElementById("books");
+  box.innerHTML = books.map((b, i) => `
+    <li class="entry">
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <span><span class="title">${b.title}</span><span class="author">${b.author}</span></span>
+      <span class="price">${b.price} руб.</span>
+      <button class="del" onclick="delBook(${b.id})">исключить</button>
+    </li>`).join("");
+  document.getElementById("booksEmpty").style.display = books.length ? "none" : "block";
+}
+
+async function searchBooks(){
+  const w = document.getElementById("word").value.trim();
+  if (!w){ loadBooks(); return; }
+  status("");
+  const books = await api("/books/search/" + encodeURIComponent(w));
+  if (books === null) return;
+  const box = document.getElementById("books");
+  box.innerHTML = books.map((b, i) => `
+    <li class="entry">
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <span><span class="title">${b.title}</span><span class="author">${b.author}</span></span>
+      <span class="price">${b.price} руб.</span>
+      <button class="del" onclick="delBook(${b.id})">исключить</button>
+    </li>`).join("");
+  document.getElementById("booksEmpty").style.display = books.length ? "none" : "block";
+}
+
+async function addBook(){
+  status("");
+  const data = {
+    author: document.getElementById("bAuthor").value,
+    title: document.getElementById("bTitle").value,
+    price: Number(document.getElementById("bPrice").value)
+  };
+  const promo = document.getElementById("bPromo").value;
+  if (promo) data.promo = promo;
+  const b = await api("/books", {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)
+  });
+  if (b){ loadBooks(); document.getElementById("bTitle").value = ""; }
+}
+
+async function delBook(id){
+  status("");
+  await api("/books/" + id, {method:"DELETE"});
+  loadBooks();
+}
+
+async function loadReviews(){
+  const revs = await api("/reviews");
+  if (revs === null) return;
+  const box = document.getElementById("reviews");
+  box.innerHTML = revs.map(r => `
+    <div class="review">
+      <span class="score">${r.rating} / 5</span>
+      <div>
+        <blockquote>«${r.text}»</blockquote>
+        <div class="who">${r.reader} · отзыв №${r.id}</div>
+      </div>
+    </div>`).join("");
+  document.getElementById("revCount").textContent = revs.length ? ("всего: " + revs.length) : "";
+  document.getElementById("revEmpty").style.display = revs.length ? "none" : "block";
+}
+
+async function addReview(){
+  status("");
+  const data = {
+    reader: document.getElementById("rReader").value,
+    text: document.getElementById("rText").value,
+    rating: Number(document.getElementById("rRating").value)
+  };
+  const promo = document.getElementById("rPromo").value;
+  if (promo) data.promo = promo;
+  const r = await api("/reviews", {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)
+  });
+  if (r){ loadReviews(); document.getElementById("rText").value = ""; }
+}
+
+loadBooks();
+loadReviews();
+</script>
+</body>
+</html>

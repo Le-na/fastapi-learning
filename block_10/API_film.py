@@ -2,10 +2,17 @@ from fastapi import FastAPI,  HTTPException
 from pydantic import BaseModel
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+import os
 
 
 app = FastAPI()
-engine = create_engine("postgresql+psycopg2://elena:fastapi123@localhost/fastapi_learning")
+
+# пароли в коде присутствуют только в учебном код!!!
+# engine = create_engine("postgresql+psycopg2://elena:fastapi123@localhost/fastapi_learning")
+# getenv: спроси у окружения DATABASE_URL; если переменной нет — дефолт (живая база)
+engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://elena:fastapi123@localhost/fastapi_learning"))
+
+
 
 class Base(DeclarativeBase):
     pass
@@ -38,6 +45,8 @@ def film_one(film_id: int):
         if film is None:
             raise HTTPException(status_code=404, detail="Фильм не найден")
         return {"id": film.id, "title": film.title, "year": film.year, "rating": film.rating}
+
+
 
 @app.post("/films", status_code=201)    #регистрация пути + метод, код 201 если функция отработала верно
 # данные из тела HTTP запроса приходят по пути -> сверяются по чертежу класса FilmIN
