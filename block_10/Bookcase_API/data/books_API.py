@@ -59,8 +59,11 @@ class BookIN(BaseModel):
     author: Annotated[str, Field(min_length=2)]
     title: Annotated[str, Field(min_length=2)]
     price: int
-    promo: Annotated[str, Field(pattern="secret123")] = None
-
+    promo: Annotated[str, Field(pattern="^secret123$")] = None
+"""
+без этих якорей ^$ вот этот код "secret123" будет сравниваться не как ==, а как in 
+так что проверку смогут пройти "mysecret123" или "secret112" 
+"""
 
 class BookOUT(BaseModel):
     id: int
