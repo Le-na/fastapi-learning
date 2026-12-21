@@ -30,7 +30,7 @@ async def login(login_in: LoginIn):
     # 2) пароль подходит? сверяем пароль с ХЕШЕМ (а не пароль с паролем)
     if not bcrypt.checkpw(login_in.password.encode(), users[login_in.username]):
         raise HTTPException(status_code=401, detail="Неверный пароль")
-    # 3) выдаем НОВЫЙ случаный токен и ГЕРИСТРИРУЕМ его в tokens
+    # 3) выдаем НОВЫЙ случаный токен и РЕРИСТРИРУЕМ его в tokens
     token = uuid.uuid4().hex # 32 случайных шестнадцатеричных символа
     tokens[token] = login_in.username
     # клиент забирает токен и дальше ходит с ним в заголовке
