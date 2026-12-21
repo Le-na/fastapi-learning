@@ -105,9 +105,7 @@ async def list_recipes():
 # GET	/recipes/search	Поиск
 async def search_recipes(word: str):
     with Session(engine) as session:
-        search = session.scalars(select(Recipes).where(Recipes.title.contains(word))).all()
-        if search is None:
-            raise HTTPException(status_code=404, detail="Рецепт не найден")
+        search = session.scalars(select(Recipes).where(Recipes.title.icontains(word))).all()
         return search
 
 
@@ -117,6 +115,8 @@ async def search_recipes(word: str):
 async def detail_recipe(id: int):
     with Session(engine) as session:
         detail = session.scalars(select(Recipes).where(Recipes.id == id)).first()
+        if detail is None:
+            raise HTTPException(status_code=404, detail="Рецепт не найден")
         return detail
 
 
