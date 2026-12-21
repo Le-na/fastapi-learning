@@ -50,9 +50,6 @@ from sqlalchemy import create_engine, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
 import os
 
-from sqlalchemy.sql.functions import current_user
-
-from data.auth import get_current_user
 
 engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://elena:fastapi123@localhost/recepies_database"))
 
@@ -134,7 +131,7 @@ class CreateRecipe(BaseModel):
 
 # POST	/recipes	Создание
 async def create_recipe(new_recipe: CreateRecipe,
-                        current_user: Annotated[str, Depends(get_current_user)]):
+                        current_user: str):
     with Session(engine) as session:
         recipe= Recipes(user_id=current_user, title=new_recipe.title, category=new_recipe.category,
                     description=new_recipe.description, ingredients=new_recipe.ingredients,
@@ -146,4 +143,31 @@ async def create_recipe(new_recipe: CreateRecipe,
 
 
 # PATCH	/recipes/	Изменение
+async def change_recipes(id:int, new_recipe: CreateRecipe, current_user: str):
+    with Session(engine) as session:
+        change_recipe = session.scalars(select(Recipes).where(Recipes.id == id)).first()
+        if change_recipe is None:
+            raise HTTPException(status_code=404, detail="Рецепт не найден")
+        if change_recipe.user_id != current_user:
+            raise HTTPException(status_code=403, detail="Это не ваш рецепт")
+        change_recipe.title = new_recipe.title
+        change_recipe.category = new_recipe.category
+        change_recipe.description = new_recipe.description
+        change_recipe.ingredients = new_recipe.ingredients
+        change_recipe.haw_make_it = new_recipe.haw_make_it
+        session.commit()
+        session.refresh(change_recipe)
+        return change_recipe
+
+
+
 # DELETE	/recipes/	Удаление
+async def delete_recipe(id: int, current_user: str):
+    with Session(engine) as session:
+        recipe = session.scalars(select(Recipes).where(Recipes.id == id) ).first()
+        if recipe is None:
+            raise HTTPException(status_code=404, detail="Рецепт не найден")
+        if recipe.user_id != current_user:
+            raise HTTPException(status_code=403, detail="Это не ваш рецепт")
+        session.delete(recipe)
+        session.commit()

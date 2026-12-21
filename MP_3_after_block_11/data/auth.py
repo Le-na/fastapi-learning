@@ -52,7 +52,7 @@ async def login(login_in: LoginIn):
             raise HTTPException(status_code=401, detail="Неверный пароль")
     # 3) выдаем НОВЫЙ случаный токен и РЕРИСТРИРУЕМ его в tokens
     token = uuid.uuid4().hex
-    tokens[token] = login_in.username
+    tokens[token] = user_name.id
     # клиент забирает токен и дальше ходит с ним в заголовке
     return {"user": login_in.username, "access_token": token}
 
