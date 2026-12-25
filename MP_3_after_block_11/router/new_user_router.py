@@ -2,7 +2,9 @@ from fastapi import APIRouter
 
 from data.auth import RegisterUser, register_user, LoginIn, login
 
-router = APIRouter()
+router = APIRouter(
+    tags=["auth"]
+)
 
 
 @router.post("/register", status_code=201)

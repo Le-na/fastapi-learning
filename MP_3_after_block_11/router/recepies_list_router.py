@@ -1,7 +1,9 @@
 from fastapi import APIRouter
 from data.data import list_recipes, search_recipes, detail_recipe, delete_recipe, CreateRecipe, change_recipes
 
-router = APIRouter()
+router = APIRouter(
+    tags=["recipes"]
+)
 
 
 @router.get("/recipes")

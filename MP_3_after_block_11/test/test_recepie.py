@@ -1,5 +1,7 @@
 import os
 
+from requests import session
+
 os.environ["DATABASE_URL"] = "postgresql+psycopg2://elena:fastapi123@localhost/recepies_test"
 
 import pytest
@@ -70,7 +72,6 @@ def test_get_list_recipes(client):
     assert resp.json() == []
 
 
-
 #тест поиск по слову - правильное слово
 def test_search_recipes(client, user_token):
     created1=client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
@@ -97,7 +98,6 @@ def test_search_recipes(client, user_token):
     assert resp.json() == [created1.json(), created2.json()]
 
 
-
 #тест поиск по слову - ошибочное слово
 def test_search_wrong_recipes(client, user_token):
     created1 = client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
@@ -107,10 +107,6 @@ def test_search_wrong_recipes(client, user_token):
     resp = client.get("/recipes/search?word=медовик")
     assert resp.status_code == 200
     assert resp.json() == []
-
-
-
-
 
 
 
@@ -139,35 +135,111 @@ def test_detail_recipe_not_found(client, user_token):
 
 
 
+#текст проверка patсh правильное
+def test_get_change_recipes(client, user_token):
+    created1 = client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
+                                  "category": "Супы", "description": "Наваристый, с пампушками",
+                                  "ingredients": "свекла, капуста, картофель, морковь",
+                                  "haw_make_it": "Варить 1,5 часа на малом огне"})
+    resp = client.patch("/recipes/1", headers={"Authorization": user_token}, json={"title": "Борщ на курице",
+                                  "category": "Супы", "description": "Наваристый, с овощами",
+                                  "ingredients": "куриная грудка, свекла, капуста, картофель, морковь",
+                                  "haw_make_it": "Варить грудку куриную 40 минут на малом огне, "
+                                                 "потушить овощи и добавить в суп. варить еще 5 минут"})
+    patch_data = {"title": "Борщ на курице",
+                    "category": "Супы", "description": "Наваристый, с овощами",
+                    "ingredients": "куриная грудка, свекла, капуста, картофель, морковь",
+                    "haw_make_it": "Варить грудку куриную 40 минут на малом огне, "
+                    "потушить овощи и добавить в суп. варить еще 5 минут"}
+    assert resp.status_code == 200
+    expected = created1.json()
+    for key, value in patch_data.items():
+        expected[key] = value
+    assert resp.json() == expected
+
+
+#текст проверка patсh - один пользователь создает а другой пытается изменить
+def test_change_other_user_recipe(client, user_token):
+    # user1 создает рецепт
+    created1 = client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
+                                                                                    "category": "Супы",
+                                                                                    "description": "Наваристый, с пампушками",
+                                                                                    "ingredients": "свекла, капуста, картофель, морковь",
+                                                                                    "haw_make_it": "Варить 1,5 часа на малом огне"})
+    # user2 логинется, получает токен для доступа
+    client.post("/auth/register", json={"username": "Second bear", "password": "second-bear-2026"})
+    login2 = client.post("/auth/login", json={"username": "Second bear", "password": "second-bear-2026"})
+    token2 = login2.json()["access_token"]
+    # user2пытается изменить рецепт первого user
+    resp = client.patch("/recipes/1", headers={"Authorization": token2}, json={"title": "Борщ на курице",
+                                                                                   "category": "Супы",
+                                                                                   "description": "Наваристый, с овощами",
+                                                                                   "ingredients": "куриная грудка, свекла, капуста, картофель, морковь",
+                                                                                   "haw_make_it": "Варить грудку куриную 40 минут на малом огне, "
+                                                                                                  "потушить овощи и добавить в суп. варить еще 5 минут"})
+    assert resp.status_code == 403
+    assert resp.json() == {"detail": "Это не ваш рецепт"}
 
 
 
 
 
 
-#текст проверка pacth правильное
-#текст проверка pacth ошибочный id
-#текст проверка pacth ошибочный токен
+
+#текст проверка patсh ошибочный id
+def test_change_recipes_wrong_id(client, user_token):
+    created1 = client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
+                                                                                    "category": "Супы",
+                                                                                    "description": "Наваристый, с пампушками",
+                                                                                    "ingredients": "свекла, капуста, картофель, морковь",
+                                                                                    "haw_make_it": "Варить 1,5 часа на малом огне"})
+    resp = client.patch("/recipes/150", headers={"Authorization": user_token}, json={"title": "Борщ на курице",
+                                                                                   "category": "Супы",
+                                                                                   "description": "Наваристый, с овощами",
+                                                                                   "ingredients": "куриная грудка, свекла, капуста, картофель, морковь",
+                                                                                   "haw_make_it": "Варить грудку куриную 40 минут на малом огне, "
+                                                                                                  "потушить овощи и добавить в суп. варить еще 5 минут"})
+    assert resp.status_code == 404
+    assert resp.json() == {"detail": "Рецепт не найден"}
+
+
+
+#текст проверка patсh ошибочный token
+def test_change_recipes_wrong_token(client, user_token):
+    created1 = client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
+                                                                                    "category": "Супы",
+                                                                                    "description": "Наваристый, с пампушками",
+                                                                                    "ingredients": "свекла, капуста, картофель, морковь",
+                                                                                    "haw_make_it": "Варить 1,5 часа на малом огне"})
+    resp = client.patch("/recipes/1", headers={"Authorization": "wrong-token-123"},
+                       json={"title": "Борщ на курином бульоне", "category": "Супы", "description": "Наваристый, с курицей",
+                             "ingredients": "куриная грудка, свекла, капуста, картофель, морковь",
+                             "haw_make_it": "Куриную грудку арить 40 минут на малом огне, потушить овощи и по готовности грудки добавить в суп, "
+                                            "варить 5 минут"})
+    assert resp.status_code == 401
+    assert resp.json() == {"detail": "Нужен токен"}
+
+
+
+
 #тест delete правильный
-#тест delete проверка ошибочного id
-#тест delete ошибочного токена
-#
-#
-#
+def test_delete_recipe(client, user_token):
+    created1=client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
+                                  "category": "Супы", "description": "Наваристый, с пампушками",
+                                  "ingredients": "свекла, капуста, картофель, морковь",
+                                  "haw_make_it": "Варить 1,5 часа на малом огне"})
+    resp = client.delete("/recipes/1", headers={"Authorization": user_token})
+    assert resp.status_code == 204
 
 
-#
-# @router.get("/recipes")
-# async def get_list_recipes():
-#     return await list_recipes()
-#
-#
-# @router.get("/recipes/search")
-# async def get_search_recipes(word: str):
-#     return await search_recipes(word)
-#
-#
-# @router.get("/recipes/{id}")
-# async def get_detail_recipe(id: int):
-#     return await detail_recipe(id)
-#
+#тест delete ошибочного id
+def test_delete_wrong_id(client, user_token):
+    created1=client.post("/recipes", headers={"Authorization": user_token}, json={"title": "Борщ классический",
+                                  "category": "Супы", "description": "Наваристый, с пампушками",
+                                  "ingredients": "свекла, капуста, картофель, морковь",
+                                  "haw_make_it": "Варить 1,5 часа на малом огне"})
+    resp = client.delete("/recipes/4923", headers={"Authorization": user_token})
+    assert resp.status_code == 404
+    assert resp.json() == {"detail": "Рецепт не найден"}
+
+

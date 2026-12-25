@@ -5,7 +5,7 @@ from data.auth import get_current_user
 from data.data import CreateRecipe, create_recipe, change_recipes, delete_recipe
 
 close_router = APIRouter(
-    tags=["recepie"],
+    tags=["recipes"],
     responses={404: {"description": "Not found"}},
     dependencies=[Depends(get_current_user)],
 )

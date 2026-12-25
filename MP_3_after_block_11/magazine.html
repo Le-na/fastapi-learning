@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РЕЦЕПТЫ — журнал о домашней кухне</title>
+<style>
+  /* Редакционный минимализм в духе Aesthetica: бумага, чернила, воздух */
+  :root {
+    --paper: #f7f5f0;
+    --ink: #1a1815;
+    --soft: #8f887c;
+    --rule: #d8d2c6;
+    --accent: #a4492b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 1080px; margin: 0 auto; padding: 0 4vw; }
+
+  /* ── верхняя мета-строка ─────────────────────────── */
+  .topmeta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 18px 0 14px; border-bottom: 1px solid var(--ink);
+    font-family: sans-serif; font-size: 11px; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--soft);
+  }
+  .topmeta b { color: var(--ink); font-weight: 600; }
+
+  /* ── мачта ────────────────────────────────────────── */
+  .masthead { text-align: center; padding: 56px 0 30px; border-bottom: 3px double var(--ink); }
+  .masthead h1 {
+    font-size: clamp(58px, 11vw, 128px); font-weight: 400; line-height: .95;
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+  .masthead h1 span { color: var(--accent); }
+  .masthead .tagline {
+    margin-top: 14px; font-style: italic; font-size: 17px; color: var(--soft);
+  }
+  .issue {
+    display: flex; justify-content: center; gap: 28px;
+    margin-top: 22px; font-family: sans-serif; font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  .issue span { border-top: 1px solid var(--ink); padding-top: 6px; }
+
+  /* ── поиск и вход ─────────────────────────────────── */
+  .tools {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap; font-family: sans-serif; font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .searchline { display: flex; gap: 10px; align-items: baseline; flex: 1; min-width: 260px; }
+  .searchline input {
+    flex: 1; background: none; border: none; border-bottom: 1px solid var(--ink);
+    font: italic 17px Georgia, serif; color: var(--ink); padding: 4px 2px; outline: none;
+  }
+  .searchline input:focus { border-bottom-color: var(--accent); }
+  .linkbtn {
+    background: none; border: none; cursor: pointer; color: var(--ink);
+    font: 12px sans-serif; letter-spacing: 2px; text-transform: uppercase;
+    border-bottom: 1px solid transparent; padding: 2px 0;
+  }
+  .linkbtn:hover { border-bottom-color: var(--ink); }
+  .linkbtn.accent { color: var(--accent); }
+  .who { color: var(--accent); letter-spacing: 1px; }
+
+  /* ── герой-статья ─────────────────────────────────── */
+  .hero { padding: 54px 0 44px; border-bottom: 1px solid var(--ink); }
+  .hero .over {
+    font-family: sans-serif; font-size: 11px; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 18px;
+  }
+  .hero h2 {
+    font-size: clamp(38px, 6.5vw, 72px); font-weight: 400; line-height: 1.05;
+    max-width: 22ch;
+  }
+  .hero .standfirst {
+    margin-top: 22px; max-width: 62ch; font-size: 19px; font-style: italic;
+    color: #4d473e;
+  }
+  .hero .byline {
+    margin-top: 26px; font-family: sans-serif; font-size: 11px;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--soft);
+  }
+
+  /* ── номерной список статей ───────────────────────── */
+  .sectionhead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 40px 0 6px;
+    font-family: sans-serif; font-size: 11px; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--soft);
+  }
+  .feed { list-style: none; }
+  .article {
+    display: grid; grid-template-columns: 86px 1fr 220px; gap: 30px;
+    padding: 30px 0; border-bottom: 1px solid var(--rule);
+    align-items: start; cursor: pointer; transition: background .25s;
+  }
+  .article:hover { background: #efebе2; background: #efebe2; }
+  .article .num {
+    font-size: 40px; font-weight: 400; color: var(--rule);
+    line-height: 1; transition: color .25s;
+  }
+  .article:hover .num { color: var(--accent); }
+  .article h3 { font-size: 26px; font-weight: 400; line-height: 1.2; }
+  .article .meta {
+    margin-top: 8px; font-family: sans-serif; font-size: 10.5px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--soft);
+  }
+  .article .meta em { font-style: normal; color: var(--accent); }
+  .article .excerpt {
+    font-size: 14.5px; font-style: italic; color: #57503f; color: #57504a;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .empty-issue {
+    padding: 70px 0; text-align: center; font-style: italic;
+    color: var(--soft); font-size: 18px;
+  }
+  .empty-issue b { color: var(--accent); font-weight: 400; }
+
+  /* ── листание страниц ────────────────────────────── */
+  /* ── рубрики ─────────────────────────────────────── */
+  .rubrics {
+    display: flex; flex-wrap: wrap; gap: 8px 26px;
+    padding: 16px 0; border-bottom: 1px solid var(--rule);
+    font-family: sans-serif; font-size: 11px; letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .rubrics button {
+    background: none; border: none; cursor: pointer; color: var(--soft);
+    font: inherit; letter-spacing: inherit; text-transform: inherit;
+    border-bottom: 1px solid transparent; padding-bottom: 2px;
+  }
+  .rubrics button:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .rubrics button.cur { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .pagenav {
+    display: flex; justify-content: center; align-items: baseline;
+    gap: 22px; padding: 38px 0 8px;
+    font-family: sans-serif; font-size: 12px; letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .pagenav button {
+    background: none; border: none; cursor: pointer; color: var(--soft);
+    font: inherit; letter-spacing: inherit; text-transform: inherit;
+    border-bottom: 1px solid transparent; padding-bottom: 2px;
+  }
+  .pagenav button:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .pagenav button.cur { color: var(--accent); border-bottom-color: var(--accent); }
+  .pagenav button:disabled { color: var(--rule); cursor: default; border: none; }
+
+  /* ── разворот статьи ──────────────────────────────── */
+  .overlay {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    background: rgba(26,24,21,.88); padding: 4vh 4vw;
+    align-items: center; justify-content: center;
+  }
+  .overlay.show { display: flex; }
+  .spread {
+    background: var(--paper); max-width: 760px; width: 100%; max-height: 90vh;
+    overflow-y: auto; padding: 52px 58px; position: relative;
+  }
+  .spread .closer {
+    position: absolute; top: 14px; right: 18px; background: none; border: none;
+    font: 22px sans-serif; color: var(--soft); cursor: pointer;
+  }
+  .spread .over {
+    font-family: sans-serif; font-size: 10.5px; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .spread h2 { font-size: clamp(30px, 5vw, 46px); font-weight: 400; line-height: 1.1; margin: 14px 0 6px; }
+  .spread .byline {
+    font-family: sans-serif; font-size: 10.5px; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--soft); margin-bottom: 26px;
+    padding-bottom: 18px; border-bottom: 1px solid var(--ink);
+  }
+  .spread h4 {
+    font-family: sans-serif; font-size: 11px; letter-spacing: 3.5px;
+    text-transform: uppercase; color: var(--soft); margin: 26px 0 8px;
+  }
+  .spread p { font-size: 16.5px; }
+  .spread .ingr { font-style: italic; }
+  .spread .how { white-space: pre-wrap; }
+
+  /* ── формы входа / публикации ─────────────────────── */
+  .panel {
+    display: none; border: 1px solid var(--ink); padding: 34px 38px;
+    margin: 44px 0; background: #fdfcf9;
+  }
+  .panel.show { display: block; }
+  .panel h3 { font-weight: 400; font-size: 24px; margin-bottom: 4px; }
+  .panel .sub {
+    font-family: sans-serif; font-size: 10.5px; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--soft); margin-bottom: 22px;
+  }
+  .panel .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel input, .panel textarea {
+    flex: 1; min-width: 170px; background: none; border: none;
+    border-bottom: 1px solid var(--rule); font: 16px Georgia, serif;
+    padding: 8px 2px; outline: none; color: var(--ink);
+  }
+  .panel input:focus, .panel textarea:focus { border-bottom-color: var(--accent); }
+  .panel textarea { min-height: 52px; resize: vertical; }
+  .panel .act {
+    margin-top: 10px; background: var(--ink); color: var(--paper); border: none;
+    font: 12px sans-serif; letter-spacing: 3px; text-transform: uppercase;
+    padding: 13px 26px; cursor: pointer;
+  }
+  .panel .act:hover { background: var(--accent); }
+
+  /* ── тост ─────────────────────────────────────────── */
+  #toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--paper);
+    font: 12px sans-serif; letter-spacing: 1.5px; padding: 10px 22px;
+    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99;
+    max-width: 80vw; text-align: center;
+  }
+  #toast.show { opacity: .96; }
+  #toast.err { background: var(--accent); }
+
+  footer {
+    margin-top: 70px; padding: 26px 0 40px; border-top: 3px double var(--ink);
+    text-align: center; font-family: sans-serif; font-size: 10.5px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--soft);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topmeta">
+    <span>Журнал о домашней кухне</span>
+    <span><b>Выходит из твоего API</b> · http://127.0.0.1:8000</span>
+    <span id="clock"></span>
+  </div>
+
+  <header class="masthead">
+    <h1>Рецепт<span>ы</span></h1>
+    <div class="tagline">варить — значит рассказывать историю</div>
+    <div class="issue">
+      <span>Зима</span><span>Домашняя серия</span><span>№ <span id="recipeCount">—</span></span>
+    </div>
+  </header>
+
+  <div class="tools">
+    <div class="searchline">
+      <span>Поиск</span>
+      <input id="searchInput" placeholder="по слову в названии…" onkeydown="if(event.key==='Enter')doSearch()">
+      <button class="linkbtn accent" onclick="doSearch()">Найти</button>
+      <button class="linkbtn" onclick="clearSearch()">Весь номер</button>
+    </div>
+    <div class="authline">
+      <span class="who" id="who"></span>
+      <button class="linkbtn" id="btnLogin" onclick="toggle('loginPanel')">Войти</button>
+      <button class="linkbtn" id="btnReg" onclick="toggle('regPanel')">Регистрация</button>
+      <button class="linkbtn accent" id="pubBtn" style="display:none" onclick="toggle('pubPanel')">Опубликовать</button>
+      <button class="linkbtn" id="btnOut" style="display:none" onclick="doLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="rubrics" id="rubrics"></div>
+
+  <!-- панели -->
+  <div class="panel" id="regPanel">
+    <h3>Новый подписчик</h3>
+    <div class="sub">Имя от 2 символов · пароль от 6</div>
+    <div class="row">
+      <input id="regName" placeholder="имя">
+      <input id="regPass" type="password" placeholder="пароль">
+      <button class="act" onclick="doRegister()">Зарегистрироваться</button>
+    </div>
+  </div>
+
+  <div class="panel" id="loginPanel">
+    <h3>Вход в редакцию</h3>
+    <div class="sub">зарегистрированные повара получают токен</div>
+    <div class="row">
+      <input id="logName" placeholder="имя">
+      <input id="logPass" type="password" placeholder="пароль">
+      <button class="act" onclick="doLogin()">Войти</button>
+    </div>
+  </div>
+
+  <div class="panel" id="pubPanel">
+    <h3>Новая публикация</h3>
+    <div class="sub">только для подписчиков журнала</div>
+    <div class="row"><input id="pTitle" placeholder="Название блюда"></div>
+    <div class="row"><input id="pCategory" placeholder="Категория (Супы, Десерты…)"></div>
+    <div class="row"><input id="pDesc" placeholder="Краткое описание — подзаголовок статьи"></div>
+    <div class="row"><input id="pIngr" placeholder="Ингредиенты"></div>
+    <div class="row"><textarea id="pHow" placeholder="Как готовить…"></textarea></div>
+    <button class="act" onclick="doPublish()">Отправить в номер</button>
+  </div>
+
+  <!-- герой -->
+  <article class="hero" id="hero" style="display:none">
+    <div class="over" id="heroCat"></div>
+    <h2 id="heroTitle"></h2>
+    <div class="standfirst" id="heroDesc"></div>
+    <div class="byline" id="heroBy"></div>
+  </article>
+
+  <div class="sectionhead">
+    <span id="feedLabel">Содержание номера</span>
+    <span id="feedDate"></span>
+  </div>
+  <ul class="feed" id="feed"></ul>
+  <nav class="pagenav" id="pagenav" style="display:none"></nav>
+
+  <footer>
+    Редакция: FastAPI · PostgreSQL · bcrypt · pytest — выпуск собран твоим кодом
+  </footer>
+</div>
+
+<!-- разворот -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSpread()">
+  <div class="spread" id="spread"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+let token = null, userName = null;
+
+document.getElementById("clock").textContent =
+  new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+
+function toast(text, isErr) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.className = "show" + (isErr ? " err" : "");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = "", 3400);
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(API + path, options);
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { status: res.status, data };
+}
+
+function jpost(path, body, withToken) {
+  const headers = { "Content-Type": "application/json" };
+  if (withToken && token) headers["Authorization"] = token;
+  return api(path, { method: "POST", headers, body: JSON.stringify(body) });
+}
+
+function toggle(id) {
+  ["regPanel", "loginPanel", "pubPanel"].forEach(p =>
+    document.getElementById(p).classList.toggle("show", p === id));
+}
+
+async function doRegister() {
+  const r = await jpost("/auth/register",
+    { username: regName.value.trim(), password: regPass.value });
+  if (r.status === 201) { toast("Подписчик оформлен! Теперь войдите."); toggle("loginPanel"); }
+  else if (r.status === 409) toast(r.data.detail, true);
+  else if (r.status === 422) toast("Проверьте: имя от 2 символов, пароль от 6", true);
+  else toast("Ошибка: " + r.status, true);
+}
+
+async function doLogin() {
+  const r = await jpost("/auth/login",
+    { username: logName.value.trim(), password: logPass.value });
+  if (r.status === 200 && r.data.access_token) {
+    token = r.data.access_token;
+    userName = r.data.user;
+    who.textContent = "редакция: " + userName;
+    pubBtn.style.display = "inline";
+    btnOut.style.display = "inline";
+    btnLogin.style.display = "none";
+    btnReg.style.display = "none";
+    toast("Добро пожаловать в редакцию, " + userName);
+    toggle("pubPanel");
+  } else if (r.status === 401) {
+    toast(r.data.detail, true);
+  } else toast("Вход не удался: " + r.status, true);
+}
+
+function doLogout() {
+  token = null;
+  userName = null;
+  who.textContent = "";
+  pubBtn.style.display = "none";
+  btnOut.style.display = "none";
+  btnLogin.style.display = "inline";
+  btnReg.style.display = "inline";
+  toggle("");
+  toast("Вы вышли из редакции. Токен забыт.");
+}
+
+async function doPublish() {
+  const body = { title: pTitle.value, category: pCategory.value,
+    description: pDesc.value, ingredients: pIngr.value, haw_make_it: pHow.value };
+  const r = await jpost("/recipes", body, true);
+  if (r.status === 201) {
+    toast("Опубликовано в номере!");
+    ["pTitle","pCategory","pDesc","pIngr","pHow"].forEach(i => document.getElementById(i).value = "");
+    toggle("pubPanel"); toggle("");
+    loadFeed();
+  } else if (r.status === 401) toast(r.data.detail, true);
+  else toast("Не принято: " + r.status, true);
+}
+
+function openSpread(r) {
+  spread.innerHTML = `
+    <button class="closer" onclick="closeSpread()">✕</button>
+    <div class="over">${r.category || "кухня"}</div>
+    <h2>${r.title}</h2>
+    <div class="byline">автор №${r.user_id} · домашняя серия</div>
+    <h4>О блюде</h4><p>${r.description || ""}</p>
+    <h4>Ингредиенты</h4><p class="ingr">${r.ingredients || ""}</p>
+    <h4>Приготовление</h4><p class="how">${r.haw_make_it || ""}</p>`;
+  overlay.classList.add("show");
+}
+function closeSpread() { overlay.classList.remove("show"); }
+
+function row(r, i) {
+  const n = String(i + 1).padStart(2, "0");
+  return `
+  <li class="article" onclick='openSpread(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+    <div class="num">${n}</div>
+    <div>
+      <h3>${r.title}</h3>
+      <div class="meta"><em>${r.category || "без категории"}</em> · автор №${r.user_id}</div>
+    </div>
+    <div class="excerpt">${r.description || ""}</div>
+  </li>`;
+}
+
+const PAGE = 6;                 // статей на страницу
+let allRecipes = [];            // весь выпуск с API
+let activeCat = null;           // выбранная рубрика (или null = весь номер)
+let curRecipes = [];            // что показываем после фильтра рубрики
+let curPage = 1;                // открытая страница
+
+function renderFeed(recipes, label) {
+  allRecipes = recipes;
+  activeCat = null;
+  curPage = 1;
+  applyFilter(label);
+}
+
+function applyFilter(label) {
+  curRecipes = activeCat
+    ? allRecipes.filter(r => (r.category || "без категории") === activeCat)
+    : allRecipes;
+  curPage = Math.min(curPage, Math.max(1, Math.ceil(curRecipes.length / PAGE)));
+  drawRubrics();
+  drawPage(label);
+}
+
+function drawRubrics() {
+  const cats = [...new Set(allRecipes.map(r => r.category || "без категории"))];
+  if (cats.length <= 1) { rubrics.innerHTML = ""; rubrics.style.display = "none"; return; }
+  rubrics.style.display = "flex";
+  let html = `<button class="${!activeCat ? "cur" : ""}" onclick="pickCat(null)">Весь номер</button>`;
+  for (const c of cats)
+    html += `<button class="${c === activeCat ? "cur" : ""}" onclick="pickCat(${JSON.stringify(c).replace(/'/g, "&#39;")})">${c}</button>`;
+  rubrics.innerHTML = html;
+}
+
+function pickCat(cat) {
+  activeCat = cat;
+  curPage = 1;
+  applyFilter(activeCat ? "Рубрика: " + cat : "Содержание номера");
+}
+
+function drawPage(label) {
+  const recipes = curRecipes;
+  const pages = Math.ceil(recipes.length / PAGE);
+  feedLabel.textContent = label;
+  recipeCount.textContent = recipes.length;
+  feedDate.textContent = pages > 1
+    ? "стр. " + curPage + " из " + pages
+    : "статей: " + recipes.length;
+  if (!recipes.length) {
+    feed.innerHTML = `<div class="empty-issue">Номер пуст.<br><b>Зарегистрируйтесь и опубликуйте первую статью.</b></div>`;
+    hero.style.display = "none";
+    pagenav.style.display = "none";
+    return;
+  }
+  const slice = recipes.slice((curPage - 1) * PAGE, curPage * PAGE);
+  const [first, ...rest] = slice;
+  hero.style.display = "block";
+  heroCat.textContent = first.category || "кухня";
+  heroTitle.textContent = first.title;
+  heroDesc.textContent = first.description || "";
+  heroBy.textContent = "подписано: автор №" + first.user_id;
+  hero.onclick = () => openSpread(first);
+  feed.innerHTML = rest.map((r, i) => row(r, i + 1)).join("");
+
+  if (pages <= 1) { pagenav.style.display = "none"; return; }
+  pagenav.style.display = "flex";
+  let nav = `<button ${curPage === 1 ? "disabled" : ""} onclick="goPage(${curPage - 1})">← Предыдущая</button>`;
+  for (let p = 1; p <= pages; p++)
+    nav += `<button class="${p === curPage ? "cur" : ""}" onclick="goPage(${p})">${p}</button>`;
+  nav += `<button ${curPage === pages ? "disabled" : ""} onclick="goPage(${curPage + 1})">Следующая →</button>`;
+  pagenav.innerHTML = nav;
+}
+
+function goPage(p) {
+  const pages = Math.ceil(curRecipes.length / PAGE);
+  curPage = Math.min(Math.max(1, p), pages);
+  drawPage(feedLabel.textContent);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function loadFeed() {
+  const r = await api("/recipes");
+  if (r.status === 200) renderFeed(r.data || [], "Содержание номера");
+  else toast("Типография молчит: " + r.status + " — проверьте API", true);
+}
+
+async function doSearch() {
+  const word = searchInput.value.trim();
+  if (!word) return loadFeed();
+  const r = await api("/recipes/search?word=" + encodeURIComponent(word));
+  if (r.status === 200) renderFeed(r.data || [], "Поиск: «" + word + "»");
+}
+
+function clearSearch() { searchInput.value = ""; loadFeed(); }
+
+loadFeed();
+</script>
+</body>
+</html>
