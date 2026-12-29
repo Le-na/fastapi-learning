@@ -95,6 +95,13 @@ Base.metadata.create_all(engine)
 
 
 
+# GET	/recipes/my	Витрина пользователя
+async def my_recipes(current_user: str):
+    with Session(engine) as session:
+        recipes = session.scalars(select(Recipes).where(Recipes.user_id == current_user)).all()
+        return recipes
+
+
 # GET	/recipes	Общая витрина
 async def list_recipes():
     with Session(engine) as session:

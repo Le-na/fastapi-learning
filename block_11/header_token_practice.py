@@ -11,6 +11,7 @@ app = FastAPI()
 """
 @app.get("/profile")
 async def read_profile(authorization: str | None = Header(default = None)):
+    # если в запросе Дефолт не прописа, тогда сервер отвечает 422 missing с loc в header
     # Дефолт влияет на то, КТО отвечает за отсутствующий заголовок
     # Header(default = None): параметр живет в заголовке Authorization
     # (default = None) - заголовок необязателен (иначе FastAPI ждал бы его и отвечал 422)

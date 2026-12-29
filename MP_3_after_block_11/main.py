@@ -11,8 +11,8 @@ app = FastAPI()
 
 
 app.include_router(registered_new_user, prefix="/auth")
-app.include_router(recepies_list)
 app.include_router(close_router)
+app.include_router(recepies_list)
 
 
 BASE = Path(__file__).parent
